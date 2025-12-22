@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}Profilim - Tiktakas{% endblock %}
+
+{% block content %}
+<main class="flex-grow w-full max-w-[1280px] mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <aside class="col-span-1 lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
+            <div class="bg-surface-light dark:bg-surface-dark p-6 rounded-lg shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col items-center text-center">
+                <div class="w-32 h-32 bg-center bg-cover rounded-full border-4 border-[#f0f4f2] dark:border-[#2f3d35] mb-4" style='background-image: url("{{ user.img }}");'></div>
+                <h1 class="text-[#111714] dark:text-white text-2xl font-bold">{{ user.name }}</h1>
+                <div class="flex items-center gap-1.5 mb-4 px-3 py-1 bg-primary/10 rounded-full mt-2">
+                    <span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+                    <span class="text-primary text-sm font-semibold">Onaylı Profil</span>
+                </div>
+
+                <div class="text-sm text-gray-500 mb-6 flex flex-col gap-2">
+                    <div class="flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">location_on</span>
+                        <span>{{ user.city }}</span>
+                    </div>
+                    <p class="italic">"{{ user.bio }}"</p>
+                </div>
+
+                <button onclick="openEditModal()" class="w-full bg-primary hover:bg-[#2dd16e] text-[#112117] h-11 rounded-full font-bold text-sm mb-6 transition-colors shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                    Profili Düzenle
+                </button>
+
+                <div class="grid grid-cols-2 gap-3 w-full">
+                    <div class="bg-background-light dark:bg-[#25332b] p-3 rounded-xl flex flex-col items-center">
+                        <div class="flex items-center gap-1 text-[#111714] dark:text-white font-bold text-xl">
+                            {{ user.rating }} <span class="material-symbols-outlined text-orange-400 text-[20px] fill-1">star</span>
+                        </div>
+                        <span class="text-xs text-[#648772] mt-1">Puan</span>
+                    </div>
+                    <div class="bg-background-light dark:bg-[#25332b] p-3 rounded-xl flex flex-col items-center">
+                        <div class="flex items-center gap-1 text-[#111714] dark:text-white font-bold text-xl">
+                            {{ user.swap_count }} <span class="material-symbols-outlined text-primary text-[20px]">handshake</span>
+                        </div>
+                        <span class="text-xs text-[#648772] mt-1">Takas</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <section class="col-span-1 lg:col-span-8 xl:col-span-9 flex flex-col">
+            <div class="sticky top-[73px] z-40 bg-background-light dark:bg-background-dark pt-1 pb-4">
+                <div class="flex items-center gap-1 border-b border-gray-200 dark:border-gray-700">
+                    <button onclick="switchTab('products')" id="tab-products" class="relative px-6 py-3 text-[#111714] dark:text-white font-bold text-sm rounded-t-lg transition-colors bg-gray-100 dark:bg-gray-800/50">
+                        İlanlarım ({{ products|length }})
+                        <div class="absolute bottom-0 left-0 w-full h-[3px] bg-primary rounded-t-full"></div>
+                    </button>
+                    <button onclick="switchTab('favorites')" id="tab-favorites" class="relative px-6 py-3 text-[#648772] font-medium text-sm hover:text-[#111714] dark:hover:text-white rounded-t-lg transition-colors">
+                        Favoriler ({{ favorites|length }})
+                        <div class="absolute bottom-0 left-0 w-full h-[3px] bg-transparent rounded-t-full"></div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="content-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in mt-2">
+                {% for product in products %}
+                <div class="group flex flex-col gap-3 p-3 bg-surface-light dark:bg-surface-dark rounded-xl border border-transparent hover:border-gray-700 hover:shadow-lg transition-all relative">
+                    <div class="relative w-full aspect-square overflow-hidden rounded-lg">
+                        <img src="{{ product['image_path'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                        <div class="absolute top-2 right-2 bg-black/80 text-white text-xs font-bold px-2 py-1 rounded-full">{{ product['condition'] }}</div>
+                        
+                        <button onclick="openProductEditModal(this)" 
+                            data-id="{{ product['id'] }}"
+                            data-title="{{ product['title'] }}"
+                            data-price="{{ product['value'] }}"
+                            data-desc="{{ product['description'] }}"
+                            data-condition="{{ product['condition'] }}"
+                            class="absolute top-2 left-2 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center text-black hover:bg-primary transition-colors shadow-md z-10" title="İlanı Düzenle">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                        </button>
+                    </div>
+                    
+                    <div class="px-1 pb-1">
+                        <h3 class="text-white text-lg font-bold truncate">
+                            <a href="{{ url_for('product_detail', product_id=product['id']) }}">{{ product['title'] }}</a>
+                        </h3>
+                        <p class="text-gray-400 text-sm mb-2 line-clamp-1">{{ product['description'] }}</p>
+                        <span class="bg-primary/20 text-primary px-2.5 py-1 rounded-full text-xs font-bold">{{ product['value'] }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <a href="{{ url_for('ilan_ver_sayfasi') }}" class="group flex flex-col justify-center items-center gap-3 p-6 rounded-xl border-2 border-dashed border-gray-700 hover:border-primary hover:bg-primary/5 transition-all cursor-pointer min-h-[300px]">
+                    <div class="size-16 rounded-full bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary text-3xl">add</span>
+                    </div>
+                    <h3 class="text-white text-lg font-bold">Yeni İlan Ekle</h3>
+                </a>
+            </div>
+
+            <div id="content-favorites" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in mt-2 hidden">
+                {% for product in favorites %}
+                <div class="group flex flex-col gap-3 p-3 bg-surface-light dark:bg-surface-dark rounded-xl border border-transparent hover:border-gray-700 hover:shadow-lg transition-all">
+                    <a href="{{ url_for('product_detail', product_id=product['id']) }}" class="relative w-full aspect-square overflow-hidden rounded-lg block">
+                        <img src="{{ product['image_path'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </a>
+                        
+                    <button onclick="toggleFavorite(this, {{ product['id'] }})" class="absolute top-5 right-5 w-8 h-8 bg-white rounded-full flex items-center justify-center text-red-500 hover:scale-110 transition-transform shadow-lg z-20">
+                        <span class="material-symbols-outlined fill-1" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                    </button>
+
+                    <div class="px-1 pb-1">
+                        <h3 class="text-white text-lg font-bold truncate">
+                            <a href="{{ url_for('product_detail', product_id=product['id']) }}" class="hover:text-primary transition-colors">
+                                {{ product['title'] }}
+                            </a>
+                        </h3>
+                        <span class="bg-primary/20 text-primary px-2.5 py-1 rounded-full text-xs font-bold">{{ product['value'] }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-span-full py-20 text-center">
+                    <span class="material-symbols-outlined text-6xl text-gray-700 mb-4">heart_broken</span>
+                    <h3 class="text-xl font-bold text-gray-400">Henüz favorin yok</h3>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</main>
+
+<div id="editProfileModal" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeEditModal()"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-surface-dark border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 animate-fade-in">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-white">Profili Düzenle</h2>
+            <button onclick="closeEditModal()" class="text-gray-400 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <form id="profileForm" onsubmit="submitProfile(event)" class="space-y-4">
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-400 uppercase">Ad Soyad</label>
+                <input type="text" name="name" value="{{ user.name }}" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none" required>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase">Şehir</label>
+                    <select name="city" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none">
+                        <option value="İstanbul" {% if user.city == 'İstanbul' %}selected{% endif %}>İstanbul</option>
+                        <option value="Ankara" {% if user.city == 'Ankara' %}selected{% endif %}>Ankara</option>
+                        <option value="İzmir" {% if user.city == 'İzmir' %}selected{% endif %}>İzmir</option>
+                        <option value="Bursa" {% if user.city == 'Bursa' %}selected{% endif %}>Bursa</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">lock</span> Telefon</label>
+                    <input type="text" name="phone" value="{{ user.phone }}" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none">
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-primary uppercase flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">lock</span> Email</label>
+                <input type="email" name="email" value="{{ user.email }}" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-400 uppercase">Hakkımda</label>
+                <textarea name="bio" rows="3" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none resize-none">{{ user.bio }}</textarea>
+            </div>
+            <div class="pt-4 flex gap-3">
+                <button type="button" onclick="closeEditModal()" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors">Vazgeç</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-[#2dd16e] text-[#112117] font-bold transition-colors">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editProductModal" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeProductModal()"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-surface-dark border border-white/10 rounded-2xl shadow-2xl p-6 md:p-8 animate-fade-in">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-white">İlanı Düzenle</h2>
+            <button onclick="closeProductModal()" class="text-gray-400 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <form id="productEditForm" onsubmit="submitProductEdit(event)" class="space-y-4">
+            <input type="hidden" name="product_id" id="edit_product_id">
+            
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-400 uppercase">İlan Başlığı</label>
+                <input type="text" name="title" id="edit_title" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase">Fiyat (Sadece Rakam)</label>
+                    <input type="number" name="price" id="edit_price" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase">Durum</label>
+                    <select name="condition" id="edit_condition" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none">
+                        <option value="Yeni">Yeni</option>
+                        <option value="Yeni Gibi">Yeni Gibi</option>
+                        <option value="İyi">İyi</option>
+                        <option value="Kullanılmış">Kullanılmış</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-400 uppercase">Açıklama</label>
+                <textarea name="description" id="edit_desc" rows="4" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none resize-none"></textarea>
+            </div>
+
+            <div class="pt-4 flex gap-3">
+                <button type="button" onclick="closeProductModal()" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors">Vazgeç</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-primary hover:bg-[#2dd16e] text-[#112117] font-bold transition-colors">Güncelle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- MODAL İŞLEMLERİ (PROFİL) ---
+    function openEditModal() { document.getElementById('editProfileModal').classList.remove('hidden'); }
+    function closeEditModal() { document.getElementById('editProfileModal').classList.add('hidden'); }
+
+    // --- MODAL İŞLEMLERİ (ÜRÜN) ---
+    function openProductEditModal(btn) {
+        // Butondaki verileri al
+        const id = btn.dataset.id;
+        const title = btn.dataset.title;
+        const desc = btn.dataset.desc;
+        const condition = btn.dataset.condition;
+        
+        // Fiyatı temizle (1.500 ₺ -> 1500)
+        let priceStr = btn.dataset.price;
+        let price = priceStr.replace(/\D/g,'');
+
+        // Forma doldur
+        document.getElementById('edit_product_id').value = id;
+        document.getElementById('edit_title').value = title;
+        document.getElementById('edit_price').value = price;
+        document.getElementById('edit_desc').value = desc;
+        document.getElementById('edit_condition').value = condition;
+
+        // Modalı aç
+        document.getElementById('editProductModal').classList.remove('hidden');
+    }
+
+    function closeProductModal() { document.getElementById('editProductModal').classList.add('hidden'); }
+
+    // --- AJAX: PROFİL GÜNCELLE ---
+    async function submitProfile(e) {
+        e.preventDefault();
+        const formData = new FormData(document.getElementById('profileForm'));
+        try {
+            const res = await fetch('/api/profil-guncelle', { method: 'POST', body: formData });
+            const data = await res.json();
+            if(data.success) location.reload(); else alert(data.message);
+        } catch(err) { console.error(err); }
+    }
+
+    // --- AJAX: ÜRÜN GÜNCELLE (YENİ) ---
+    async function submitProductEdit(e) {
+        e.preventDefault();
+        const formData = new FormData(document.getElementById('productEditForm'));
+        try {
+            const res = await fetch('/api/ilan-guncelle', { method: 'POST', body: formData });
+            const data = await res.json();
+            if(data.success) location.reload(); else alert(data.message);
+        } catch(err) { console.error(err); }
+    }
+
+    // --- TABLAR VE FAVORİLER (Aynen Kalıyor) ---
+    function switchTab(tabName) {
+        document.getElementById('content-products').classList.add('hidden');
+        document.getElementById('content-favorites').classList.add('hidden');
+        document.getElementById('content-' + tabName).classList.remove('hidden');
+        
+        const btnP = document.getElementById('tab-products');
+        const btnF = document.getElementById('tab-favorites');
+        
+        const activeClass = "text-[#111714] dark:text-white font-bold bg-gray-100 dark:bg-gray-800/50";
+        const inactiveClass = "text-[#648772] font-medium bg-transparent";
+
+        btnP.className = `relative px-6 py-3 text-sm rounded-t-lg transition-colors ${tabName === 'products' ? activeClass : inactiveClass}`;
+        btnF.className = `relative px-6 py-3 text-sm rounded-t-lg transition-colors ${tabName === 'favorites' ? activeClass : inactiveClass}`;
+        
+        // Çizgileri sıfırla ve yenisini yak
+        btnP.querySelector('div').classList.remove('bg-primary');
+        btnF.querySelector('div').classList.remove('bg-primary');
+        document.getElementById('tab-' + tabName).querySelector('div').classList.add('bg-primary');
+    }
+
+    async function toggleFavorite(btn, productId) {
+        const card = btn.closest('.group');
+        card.style.opacity = '0.5';
+        try {
+            const res = await fetch('/api/toggle-favorite', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ product_id: productId })
+            });
+            const data = await res.json();
+            if(data.success && data.action === 'removed') card.remove(); else card.style.opacity = '1';
+        } catch(e) { console.error(e); card.style.opacity = '1'; }
+    }
+</script>
+{% endblock %}

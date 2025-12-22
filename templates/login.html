@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Giriş Yap / Kayıt Ol - Tiktakas{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-10 px-4">
+    <div class="w-full max-w-md bg-surface-dark border border-white/10 rounded-3xl shadow-2xl overflow-hidden relative">
+        
+        <div class="flex border-b border-white/5">
+            <button onclick="showLogin()" id="tab-login" class="flex-1 py-4 text-center font-bold text-white bg-white/5 transition-colors">
+                Giriş Yap
+            </button>
+            <button onclick="showRegister()" id="tab-register" class="flex-1 py-4 text-center font-bold text-gray-500 hover:text-white transition-colors">
+                Kayıt Ol
+            </button>
+        </div>
+
+        <div id="login-form" class="p-8 animate-fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-white mb-2">Tekrar Hoşgeldin!</h2>
+                <p class="text-gray-400 text-sm">Takas dünyasına geri dönmek için giriş yap.</p>
+            </div>
+            
+            <form action="{{ url_for('login_api') }}" method="POST" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase ml-1">Email Adresi</label>
+                    <input type="email" name="email" placeholder="ornek@email.com" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase ml-1">Şifre</label>
+                    <input type="password" name="password" placeholder="••••••••" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-primary hover:bg-[#2dc96d] text-[#112117] font-bold py-3.5 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95 mt-4">
+                    Giriş Yap
+                </button>
+            </form>
+        </div>
+
+        <div id="register-form" class="p-8 hidden animate-fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-white mb-2">Aramıza Katıl</h2>
+                <p class="text-gray-400 text-sm">Hemen ücretsiz hesap oluştur ve takaslamaya başla.</p>
+            </div>
+            
+            <form action="{{ url_for('register_api') }}" method="POST" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase ml-1">Ad Soyad</label>
+                    <input type="text" name="name" placeholder="Adınız Soyadınız" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase ml-1">Email Adresi</label>
+                    <input type="email" name="email" placeholder="ornek@email.com" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase ml-1">Şifre Belirle</label>
+                    <input type="password" name="password" placeholder="••••••••" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-primary uppercase ml-1">Şehir</label>
+                    <select name="city" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none">
+                        <option value="İstanbul">İstanbul</option>
+                        <option value="Ankara">Ankara</option>
+                        <option value="İzmir">İzmir</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="w-full bg-white hover:bg-gray-200 text-black font-bold py-3.5 rounded-xl transition-all active:scale-95 mt-4">
+                    Hesap Oluştur
+                </button>
+            </form>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="bg-red-500/10 border-t border-red-500/20 p-4 text-center">
+                    {% for message in messages %}
+                        <p class="text-red-400 text-sm font-bold">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+    </div>
+</div>
+
+<script>
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+
+    function showLogin() {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        
+        tabLogin.classList.add('bg-white/5', 'text-white');
+        tabLogin.classList.remove('text-gray-500');
+        
+        tabRegister.classList.remove('bg-white/5', 'text-white');
+        tabRegister.classList.add('text-gray-500');
+    }
+
+    function showRegister() {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        
+        tabRegister.classList.add('bg-white/5', 'text-white');
+        tabRegister.classList.remove('text-gray-500');
+        
+        tabLogin.classList.remove('bg-white/5', 'text-white');
+        tabLogin.classList.add('text-gray-500');
+    }
+</script>
+{% endblock %}

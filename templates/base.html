@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html class="dark" lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{% block title %}Tiktakas{% endblock %}</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#36e27b",
+                        "background-dark": "#111714",
+                        "surface-dark": "#29382f",
+                        "text-secondary": "#9eb7a8"
+                    },
+                    fontFamily: { "display": ["Spline Sans", "sans-serif"], "body": ["Noto Sans", "sans-serif"] },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display antialiased text-slate-900 dark:text-white selection:bg-primary selection:text-black">
+    
+    <header class="sticky top-0 z-50 flex items-center justify-between border-b border-white/5 bg-background-dark/95 backdrop-blur-sm px-4 md:px-10 py-3 text-white">
+        <a href="{{ url_for('index') }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <span class="material-symbols-outlined text-primary text-3xl">swap_horiz</span>
+            <h2 class="text-xl font-bold tracking-tight">Tiktakas</h2>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6">
+            <a class="text-sm font-medium text-gray-300 hover:text-white transition-colors" href="{{ url_for('index') }}">Ana Sayfa</a>
+            <a class="text-sm font-medium text-gray-300 hover:text-white transition-colors" href="{{ url_for('catalog') }}">Keşfet</a>
+            
+            <a class="flex items-center gap-1.5 text-sm font-medium text-gray-300 hover:text-primary transition-colors" href="{{ url_for('quick_swap') }}">
+                <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                Akıllı Eşleşmeler
+            </a>
+            
+            <a href="{{ url_for('ilan_ver_sayfasi') }}" class="group relative flex items-center gap-2 bg-surface-dark hover:bg-white/10 text-primary font-bold text-sm px-5 py-2.5 rounded-full transition-all border border-primary/20 hover:border-primary/50 ml-2">
+                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                Ücretsiz İlan Ver
+                <div class="absolute inset-0 rounded-full ring-1 ring-white/10 group-hover:ring-primary/30 transition-all"></div>
+            </a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+            {% if session.get('user_name') %}
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-medium text-gray-300 hidden sm:block">Merhaba, {{ session.get('user_name').split(' ')[0] }}</span>
+                    <a href="{{ url_for('profile') }}" class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-dark border border-white/10 hover:border-primary transition-colors" title="Profilim">
+                        <span class="material-symbols-outlined text-white">person</span>
+                    </a>
+                    <a href="{{ url_for('messages_page') }}" class="flex h-10 w-10 items-center justify-center rounded-full bg-surface-dark border border-white/10 hover:border-primary transition-colors relative" title="Mesajlarım">
+                        <span class="material-symbols-outlined text-white text-[20px]">chat</span>
+                        <span class="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 border-2 border-background-dark rounded-full"></span>
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 border border-red-500/20 hover:bg-red-500 hover:text-white text-red-500 transition-colors" title="Çıkış Yap">
+                        <span class="material-symbols-outlined text-[20px]">logout</span>
+                    </a>
+                </div>
+            {% else %}
+                <a href="{{ url_for('login_page') }}" class="flex items-center gap-2 bg-white text-black px-5 py-2.5 rounded-full font-bold text-sm hover:bg-gray-200 transition-colors">
+                    Giriş Yap
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-20 border-t border-white/5 bg-background-dark py-10 text-center">
+        <div class="flex items-center justify-center gap-2 mb-4 opacity-50">
+            <span class="material-symbols-outlined">swap_horiz</span>
+            <span class="font-bold text-lg">Tiktakas</span>
+        </div>
+        <p class="text-gray-500 text-sm">© 2025 Tiktakas. Tüm hakları saklıdır.</p>
+    </footer>
+
+
+
+    <div id="messageModal" class="fixed inset-0 z-[70] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeMessageModal()"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface-dark border border-white/10 rounded-2xl shadow-2xl p-6 animate-fade-in">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">chat</span> Mesaj Yaz
+            </h2>
+            <button onclick="closeMessageModal()" class="text-gray-400 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        
+        <p class="text-sm text-gray-400 mb-4">Alıcı: <span id="msg_receiver" class="text-white font-bold"></span></p>
+
+        <form id="messageForm" onsubmit="submitMessage(event)" class="space-y-4">
+            <input type="hidden" name="receiver_name" id="msg_receiver_input">
+            <input type="hidden" name="product_id" id="msg_product_id">
+            
+            <textarea name="message" rows="4" placeholder="Merhaba, bu ürünle ilgileniyorum..." class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none resize-none" required></textarea>
+            
+            <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-[#2dd16e] text-[#112117] font-bold transition-colors">Gönder</button>
+        </form>
+    </div>
+</div>
+
+<div id="offerModal" class="fixed inset-0 z-[70] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeOfferModal()"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm bg-surface-dark border border-white/10 rounded-2xl shadow-2xl p-6 animate-fade-in">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">payments</span> Teklif Yap
+            </h2>
+            <button onclick="closeOfferModal()" class="text-gray-400 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        
+        <p class="text-sm text-gray-400 mb-4">Ürün sahibi: <span id="offer_receiver" class="text-white font-bold"></span></p>
+
+        <form id="offerForm" onsubmit="submitOffer(event)" class="space-y-4">
+            <input type="hidden" name="receiver_name" id="offer_receiver_input">
+            <input type="hidden" name="product_id" id="offer_product_id">
+            
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-gray-400 uppercase">Teklif Tutarı (TL)</label>
+                <input type="number" name="amount" placeholder="Örn: 15000" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none text-lg font-bold" required>
+            </div>
+            
+            <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-[#2dd16e] text-[#112117] font-bold transition-colors">Teklifi İlet</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- MESAJ MODAL ---
+    function openMessageModal(receiver, productId) {
+        document.getElementById('msg_receiver').innerText = receiver;
+        document.getElementById('msg_receiver_input').value = receiver;
+        document.getElementById('msg_product_id').value = productId || '';
+        document.getElementById('messageModal').classList.remove('hidden');
+    }
+    function closeMessageModal() { document.getElementById('messageModal').classList.add('hidden'); }
+
+    async function submitMessage(e) {
+        e.preventDefault();
+        const formData = new FormData(document.getElementById('messageForm'));
+        try {
+            const res = await fetch('/api/mesaj-gonder', { method: 'POST', body: formData });
+            const data = await res.json();
+            alert(data.message);
+            if(data.success) closeMessageModal();
+        } catch(err) { console.error(err); }
+    }
+
+    // --- TEKLİF MODAL ---
+    function openOfferModal(receiver, productId) {
+        document.getElementById('offer_receiver').innerText = receiver;
+        document.getElementById('offer_receiver_input').value = receiver;
+        document.getElementById('offer_product_id').value = productId || '';
+        document.getElementById('offerModal').classList.remove('hidden');
+    }
+    function closeOfferModal() { document.getElementById('offerModal').classList.add('hidden'); }
+
+    async function submitOffer(e) {
+        e.preventDefault();
+        const formData = new FormData(document.getElementById('offerForm'));
+        try {
+            const res = await fetch('/api/teklif-yap', { method: 'POST', body: formData });
+            const data = await res.json();
+            alert(data.message);
+            if(data.success) closeOfferModal();
+        } catch(err) { console.error(err); }
+    }
+</script>
+</body>
+</html>

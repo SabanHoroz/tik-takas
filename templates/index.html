@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Tiktakas - Takas Pazaryeri{% endblock %}
+
+{% block content %}
+<main class="flex-1 flex flex-col items-center">
+    <div class="w-full max-w-[1280px] px-4 md:px-10 lg:px-20 py-5">
+        
+        <div class="@container">
+            <div class="flex flex-col-reverse gap-6 py-10 @[480px]:gap-8 @[864px]:flex-row @[864px]:items-center">
+                <div class="flex flex-col gap-6 @[480px]:min-w-[400px] @[480px]:gap-8 @[864px]:justify-center flex-1">
+                    <div class="flex flex-col gap-2 text-left">
+                        <h1 class="text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl @[480px]:font-black">
+                            Eşyalarını Yenilemenin <br /><span class="text-primary">En Akıllı Yolu</span>
+                        </h1>
+                        <h2 class="text-text-secondary text-base font-normal leading-normal @[480px]:text-lg max-w-lg">
+                            Kullanmadığın eşyaları yenileriyle takas et. Hızlı, güvenli ve çevre dostu bir alışveriş deneyimi.
+                        </h2>
+                    </div>
+                    
+                    <label class="flex flex-col h-14 w-full max-w-[520px] @[480px]:h-16 shadow-lg shadow-primary/5 rounded-xl">
+                        <div class="flex w-full flex-1 items-stretch rounded-xl h-full bg-surface-dark focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+                            <div class="text-text-secondary flex border-none bg-transparent items-center justify-center pl-6 rounded-l-xl">
+                                <span class="material-symbols-outlined text-2xl">search</span>
+                            </div>
+                            <input class="flex w-full min-w-0 flex-1 bg-transparent text-white focus:outline-0 border-none placeholder:text-text-secondary px-4 text-base"
+                                placeholder="Ne arıyorsun? (Örn: Bisiklet, Laptop...)" />
+                            <div class="flex items-center justify-center pr-2">
+                                <button class="flex items-center justify-center rounded-full h-10 px-6 bg-primary hover:bg-[#2dc96d] text-[#111714] font-bold transition-transform active:scale-95">
+                                    Ara
+                                </button>
+                            </div>
+                        </div>
+                    </label>
+
+                    <div class="flex gap-4 pt-2">
+                        <div class="flex -space-x-3">
+                            <div class="w-10 h-10 rounded-full border-2 border-background-dark bg-gray-600 bg-center bg-cover" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAKfyU0gni2NEeFnKBa0Lyp_Q7y7yLGF9sm9_RiOZM76w_Opg7Fg1pd9mXLKrN9P35eL4dTJ-W-5k5XAuwDHGELuuWU7EgK_Y3DLzESkpraTzba3d7tY5VqaGPZdvuTWVgSZ-8J0Rfzx-Le3j6u641U7ENFBZhLKONaLy99041EAwZkK4M65VwHzgan6eOBIuFcnlGyDNafon2jx8v9TaPe--MRBzeNrX6tt27GHJe14DH5YXOdbSUoA4jUpPsDURbhTSKZX3KdTTs");'></div>
+                            <div class="w-10 h-10 rounded-full border-2 border-background-dark bg-gray-600 bg-center bg-cover" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuB9Y4BN4VyCq5RrXxftwvXYIvDu4l9W1ip49hgWMa6n4EdTq6l0qnO8HjnGQy70SkgIqFMH_7-_PgSQ0zDuXdp0uzpgVNtbFalQ-UpiJ30i3sVVvmh0KeidwgodC5BvUG3ho24tjRbKwVnOz9yGCTrdQCLeADb3xTy39hzLTaSVYp--ygqWfqqvPcKYCHTcFl89z1Kjqu9-J-QPIeyS4U4S_mpgj01wA22P5hwZApRPqe0X8jl2XoaJzxJXhuTYHglho2odyyHVp8I");'></div>
+                            <div class="w-10 h-10 rounded-full border-2 border-background-dark bg-gray-600 bg-center bg-cover" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBMu5qeqhRpepn5T-fOEYOsa06oma_x6IP54SHPPfkJ2GcddDJeGie5Q96xLeu72TJIYx19igh1Wognj6Bx-ZB2qAWQZqLVtOZTfuvXcJBONusfyBE1Q0rowLDGYJf1NbjMUJ0pX4coFLeeMJcGmjjCLSC15M4iRbSCcjV65l1Q3achc665JqX9rT1lYB5uBPvp-hPcooDIeSbdxkV0PFq2i9FkRcAll5lh_7EGlUtr-CdhUQARhZhhWHrs3YkTuLypEFYHXvFB8oc");'></div>
+                            <div class="w-10 h-10 rounded-full border-2 border-background-dark bg-surface-dark flex items-center justify-center text-xs font-bold text-white">+2k</div>
+                        </div>
+                        <p class="text-text-secondary text-sm my-auto">Aktif takasçıya katıl</p>
+                    </div>
+                </div>
+
+                <div class="flex-1 w-full flex justify-end">
+                    <div class="w-full max-w-[600px] aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl shadow-primary/10 relative group">
+                        <div class="absolute inset-0 bg-gradient-to-t from-background-dark/80 to-transparent z-10"></div>
+                        <div class="w-full h-full bg-center bg-cover transform group-hover:scale-105 transition-transform duration-700"
+                            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBRX5gqd-AYLZ-JeKO8ViYqZLZO9sJPS6dx7kDvTtx8la-9WppduIcuWNggDZeNxmCYV0PjyGQflok-HAidEq7p436vOuYABYHfSkRx-ynLw8gf5phWqQoDgK122-LHO57Y2-FcQ0Tvls_U6uDZgTb1zZ2u2d6pzclD-69yknE7Oqg3K1eDAnm-AeJJJd9Szh4zojMhNDulTmFVS6VVGZzlUrRmLc54ZNZmtnKVMKqab7qWyQ-Op1v6NzhKw5Fcm0P07pr_wjeY23Q");'>
+                        </div>
+                        <div class="absolute bottom-6 left-6 z-20">
+                            <div class="bg-surface-dark/80 backdrop-blur-md p-4 rounded-2xl border border-white/5">
+                                <p class="text-white font-bold text-lg">Güvenli Takas</p>
+                                <p class="text-text-secondary text-sm">Onaylı kullanıcılarla güvenle takaslaş.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-6">
+            <div class="flex items-center justify-between mb-4 px-1">
+                <h2 class="text-white text-lg font-bold tracking-tight">Kategorilere Göz At</h2>
+                <button class="text-primary text-sm font-medium hover:underline">Tümünü Gör</button>
+            </div>
+            <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <button class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-5 hover:bg-[#2dc96d] transition-colors">
+                    <span class="material-symbols-outlined text-[#111714] text-[20px]">grid_view</span>
+                    <p class="text-[#111714] text-sm font-bold">Tümü</p>
+                </button>
+                <button class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-dark border border-white/5 px-5 hover:bg-surface-dark/80 hover:border-primary/50 transition-all group">
+                    <span class="material-symbols-outlined text-text-secondary group-hover:text-primary text-[20px]">devices</span>
+                    <p class="text-white text-sm font-medium">Elektronik</p>
+                </button>
+                <button class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-dark border border-white/5 px-5 hover:bg-surface-dark/80 hover:border-primary/50 transition-all group">
+                    <span class="material-symbols-outlined text-text-secondary group-hover:text-primary text-[20px]">checkroom</span>
+                    <p class="text-white text-sm font-medium">Giyim</p>
+                </button>
+                <button class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-dark border border-white/5 px-5 hover:bg-surface-dark/80 hover:border-primary/50 transition-all group">
+                    <span class="material-symbols-outlined text-text-secondary group-hover:text-primary text-[20px]">menu_book</span>
+                    <p class="text-white text-sm font-medium">Kitap</p>
+                </button>
+                <button class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-dark border border-white/5 px-5 hover:bg-surface-dark/80 hover:border-primary/50 transition-all group">
+                    <span class="material-symbols-outlined text-text-secondary group-hover:text-primary text-[20px]">fitness_center</span>
+                    <p class="text-white text-sm font-medium">Spor</p>
+                </button>
+                <button class="flex h-10 shrink-0 items-center gap-2 rounded-full bg-surface-dark border border-white/5 px-5 hover:bg-surface-dark/80 hover:border-primary/50 transition-all group">
+                    <span class="material-symbols-outlined text-text-secondary group-hover:text-primary text-[20px]">chair</span>
+                    <p class="text-white text-sm font-medium">Ev & Yaşam</p>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex items-end justify-between px-1 pt-8 pb-4">
+            <h2 class="text-white text-2xl font-bold leading-tight">Vitrin İlanları</h2>
+            <div class="flex gap-2">
+                <button class="w-8 h-8 rounded-full bg-surface-dark flex items-center justify-center text-white hover:bg-primary hover:text-background-dark transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                </button>
+                <button class="w-8 h-8 rounded-full bg-surface-dark flex items-center justify-center text-white hover:bg-primary hover:text-background-dark transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-12">
+            {% for product in products %}
+            <div class="flex flex-col gap-3 group relative">
+                
+                <a href="{{ url_for('product_detail', product_id=product['id']) }}" class="block">
+                    <div class="relative w-full aspect-[4/5] overflow-hidden rounded-[2rem] bg-surface-dark">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            src="{{ product['image_path'] }}" />
+                        <div class="absolute bottom-3 left-3 right-3">
+                            <div class="bg-black/60 backdrop-blur-md rounded-xl p-2 flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[#111714] text-[14px]">swap_horiz</span>
+                                </div>
+                                <span class="text-xs font-bold text-white uppercase tracking-wider">Takaslık</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <button onclick="toggleIndexFavorite(this, {{ product['id'] | tojson }})" 
+                    class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 backdrop-blur hover:bg-white hover:text-red-500 text-white flex items-center justify-center transition-all shadow-lg z-20 group-btn active:scale-90">
+                    
+                    {% if product['id'] in fav_ids %}
+                    <span class="material-symbols-outlined text-red-500" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                    {% else %}
+                    <span class="material-symbols-outlined">favorite</span>
+                    {% endif %}
+                </button>
+
+                <div class="flex flex-col gap-1 px-1">
+                    <h3 class="text-white text-lg font-bold line-clamp-1 group-hover:text-primary transition-colors">
+                        {{ product['title'] }}
+                    </h3>
+                    <div class="flex items-center gap-2 text-text-secondary">
+                        <div class="w-5 h-5 rounded-full bg-gray-600 bg-center bg-cover"
+                            style="background-image: url('{{ product.seller_img }}');"></div>
+                        <span class="text-sm">{{ product['seller_name'] }}</span>
+                        <span class="w-1 h-1 rounded-full bg-text-secondary/50"></span>
+                        <span class="text-sm truncate">{{ product['location'] }}</span>
+                    </div>
+                    <p class="text-primary font-mono text-sm font-bold">{{ product['value'] }}</p>
+                </div>
+            </div>
+            {% endfor %}
+            
+            {% if not products %}
+            <div class="col-span-full text-center py-20 text-gray-500">
+                Henüz hiç ilan eklenmemiş. İlk ilanı sen ekle!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<script>
+    // --- ANA SAYFA FAVORİ İŞLEMİ ---
+    async function toggleIndexFavorite(btn, productId) {
+        const icon = btn.querySelector('span');
+        
+        // Tıklama efekti
+        btn.classList.add('scale-90');
+        setTimeout(() => btn.classList.remove('scale-90'), 150);
+
+        try {
+            const res = await fetch('/api/toggle-favorite', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ product_id: productId })
+            });
+            const data = await res.json();
+            
+            if(data.success) {
+                if(data.action === 'added') {
+                    // Kalbi doldur ve kırmızı yap
+                    icon.style.fontVariationSettings = "'FILL' 1";
+                    icon.classList.add('text-red-500');
+                } else {
+                    // Kalbi boşalt ve beyaz yap (hover ile kırmızı olur)
+                    icon.style.fontVariationSettings = "'FILL' 0";
+                    icon.classList.remove('text-red-500');
+                }
+            }
+        } catch(e) {
+            console.error("Favori hatası", e);
+        }
+    }
+</script>
+{% endblock %}

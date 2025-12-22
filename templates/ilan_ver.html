@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}İlan Ver - Tiktakas{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-background-dark text-white font-display py-10 px-4">
+    <div class="max-w-3xl mx-auto">
+        
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-2 text-sm font-medium text-gray-400">
+                <span id="step-label">Adım 1/2: Ürün Bilgileri</span>
+                <span id="step-percent">50% Tamamlandı</span>
+            </div>
+            <div class="h-1.5 w-full bg-surface-dark rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-primary transition-all duration-500 ease-out" style="width: 50%"></div>
+            </div>
+        </div>
+
+        <form id="listingForm" enctype="multipart/form-data">
+            
+            <div id="step1" class="animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold mb-2">Kendi Ürününün Detayları</h1>
+                    <p class="text-gray-400">Takas etmek istediğin ürünün bilgilerini gir. Bu adımda sadece senin ürününle ilgili detaylar yer alır.</p>
+                </div>
+
+                <div class="bg-surface-dark/50 border border-white/5 rounded-2xl p-6 md:p-8 space-y-6">
+                    
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-gray-300">Ürün Kategorisi ve Detayları</label>
+                        <div class="relative">
+                            <select name="category" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3.5 text-white appearance-none focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors">
+                                <option value="vasita">Taşıt</option>
+                                <option value="elektronik">Elektronik</option>
+                                <option value="ev">Ev & Yaşam</option>
+                                <option value="giyim">Moda & Giyim</option>
+                                <option value="hobi">Hobi & Oyun</option>
+                            </select>
+                            <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">expand_more</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-gray-400 uppercase">İlan Başlığı</label>
+                            <input type="text" name="title" placeholder="Örn: BMW 320i 2020" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none transition-colors" required>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-gray-400 uppercase">Tahmini Değer (TL)</label>
+                            <input type="number" name="price" placeholder="Örn: 1500000" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none transition-colors" required>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-gray-400 uppercase">Marka</label>
+                            <div class="relative">
+                                <select name="brand" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white appearance-none focus:border-primary outline-none">
+                                    <option value="">Seçiniz</option>
+                                    <option value="BMW">BMW</option>
+                                    <option value="Mercedes">Mercedes</option>
+                                    <option value="Apple">Apple</option>
+                                    <option value="Samsung">Samsung</option>
+                                    <option value="Sony">Sony</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm pointer-events-none">expand_more</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-gray-400 uppercase">Durum</label>
+                            <div class="relative">
+                                <select name="condition" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white appearance-none focus:border-primary outline-none">
+                                    <option value="Yeni">Yeni</option>
+                                    <option value="Yeni Gibi">Yeni Gibi</option>
+                                    <option value="İyi">İyi</option>
+                                    <option value="Kullanılmış">Kullanılmış</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm pointer-events-none">expand_more</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-gray-400 uppercase">Açıklama</label>
+                        <textarea name="description" rows="3" placeholder="Ürün hakkında detaylı bilgi ver..." class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="border-2 border-dashed border-white/10 rounded-2xl bg-black/20 hover:bg-white/5 hover:border-primary/50 transition-all cursor-pointer group relative h-48 flex flex-col items-center justify-center text-center">
+                        <input type="file" name="image" id="fileInput" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" onchange="previewImage(this)">
+                        
+                        <div id="uploadPlaceholder" class="flex flex-col items-center pointer-events-none">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-primary text-2xl">add_a_photo</span>
+                            </div>
+                            <p class="text-white font-bold">Fotoğrafları buraya sürükle</p>
+                            <p class="text-gray-500 text-sm mt-1">veya seçmek için tıkla</p>
+                        </div>
+                        
+                        <img id="imagePreview" class="absolute inset-0 w-full h-full object-cover rounded-2xl hidden pointer-events-none opacity-50">
+                    </div>
+
+                </div>
+
+                <div class="flex justify-between items-center mt-8">
+                    <button type="button" class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors px-4 py-2 rounded-lg hover:bg-white/5">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                        Geri
+                    </button>
+                    <button type="button" onclick="nextStep()" class="bg-primary text-background-dark hover:bg-white hover:scale-105 transition-all px-8 py-3 rounded-full font-bold flex items-center gap-2 shadow-lg shadow-primary/20">
+                        Devam Et
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="step2" class="hidden animate-fade-in">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold mb-2">Takas Tercihlerini Belirle</h1>
+                    <p class="text-gray-400">Takas etmek istediğin ürün için tercihlerini gir.</p>
+                </div>
+
+                <div class="bg-surface-dark/50 border border-white/5 rounded-2xl p-6 md:p-8 space-y-8">
+                    
+                    <div class="bg-background-dark/50 rounded-xl p-5 border border-white/5">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+                            <h3 class="font-bold text-white">Hangi ürünlerle takas yapmak istersin?</h3>
+                            <label class="flex items-center gap-3 cursor-pointer group">
+                                <span class="text-xs font-medium text-gray-400 group-hover:text-white transition-colors">Tüm tekliflere açığım</span>
+                                <div class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" name="open_to_all" value="yes" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3" id="chipContainer">
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="swap_prefs" value="Oyunlar" class="peer sr-only">
+                                <div class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-background-dark text-gray-400 peer-checked:bg-surface-dark peer-checked:text-primary peer-checked:border-primary transition-all hover:bg-white/5">
+                                    <span class="material-symbols-outlined text-sm">sports_esports</span>
+                                    <span class="text-sm font-medium">Oyunlar</span>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="swap_prefs" value="Kitaplar" class="peer sr-only">
+                                <div class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-background-dark text-gray-400 peer-checked:bg-surface-dark peer-checked:text-primary peer-checked:border-primary transition-all hover:bg-white/5">
+                                    <span class="material-symbols-outlined text-sm">menu_book</span>
+                                    <span class="text-sm font-medium">Kitaplar</span>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="swap_prefs" value="Telefon" class="peer sr-only">
+                                <div class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-background-dark text-gray-400 peer-checked:bg-surface-dark peer-checked:text-primary peer-checked:border-primary transition-all hover:bg-white/5">
+                                    <span class="material-symbols-outlined text-sm">smartphone</span>
+                                    <span class="text-sm font-medium">Telefon</span>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="swap_prefs" value="Elektronik" class="peer sr-only">
+                                <div class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-background-dark text-gray-400 peer-checked:bg-surface-dark peer-checked:text-primary peer-checked:border-primary transition-all hover:bg-white/5">
+                                    <span class="material-symbols-outlined text-sm">headphones</span>
+                                    <span class="text-sm font-medium">Elektronik</span>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="swap_prefs" value="Moda" class="peer sr-only">
+                                <div class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-background-dark text-gray-400 peer-checked:bg-surface-dark peer-checked:text-primary peer-checked:border-primary transition-all hover:bg-white/5">
+                                    <span class="material-symbols-outlined text-sm">checkroom</span>
+                                    <span class="text-sm font-medium">Moda</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-gray-300">Aradığın Ürün Detayları (Opsiyonel)</h3>
+                            <span class="text-xs text-primary bg-primary/10 px-2 py-1 rounded">Aktif</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase">Tercih Ettiğin Marka</label>
+                                <div class="relative">
+                                    <select name="wanted_brand" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white appearance-none focus:border-primary outline-none transition-colors">
+                                        <option value="">Farketmez</option>
+                                        <option value="Apple">Apple</option>
+                                        <option value="Samsung">Samsung</option>
+                                        <option value="Sony">Sony</option>
+                                        <option value="BMW">BMW</option>
+                                        <option value="Mercedes">Mercedes</option>
+                                        <option value="Nike">Nike</option>
+                                        <option value="Adidas">Adidas</option>
+                                    </select>
+                                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm pointer-events-none">expand_more</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase">Minimum Model Yılı</label>
+                                <input type="number" name="wanted_year" placeholder="Örn: 2020" class="w-full bg-background-dark border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-0 outline-none transition-colors">
+                            </div>
+                        </div>
+                        
+                        <p class="text-xs text-gray-500 mt-2">* Bu bilgileri girersen, yapay zeka sana daha nokta atışı eşleşmeler bulur.</p>
+                    </div>
+
+                </div>
+
+                <div class="flex justify-between items-center mt-8">
+                    <button type="button" onclick="prevStep()" class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors px-4 py-2 rounded-lg hover:bg-white/5">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                        Geri
+                    </button>
+                    <button type="button" onclick="submitForm()" class="bg-primary text-background-dark hover:bg-white hover:scale-105 transition-all px-8 py-3 rounded-full font-bold flex items-center gap-2 shadow-lg shadow-primary/20">
+                        İlanı Paylaş
+                        <span class="material-symbols-outlined text-sm">check</span>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- ADIM GEÇİŞLERİ ---
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const progressBar = document.getElementById('progress-bar');
+    const stepLabel = document.getElementById('step-label');
+    const stepPercent = document.getElementById('step-percent');
+
+    function nextStep() {
+        // Basit validasyon
+        const title = document.querySelector('input[name="title"]').value;
+        const price = document.querySelector('input[name="price"]').value;
+        
+        if(!title || !price) {
+            alert("Lütfen başlık ve fiyat alanlarını doldurun.");
+            return;
+        }
+
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+        
+        // Progress güncelle
+        progressBar.style.width = '100%';
+        stepLabel.innerText = 'Adım 2/2: Takas Detayları';
+        stepPercent.innerText = '100% Tamamlandı';
+        
+        // Yukarı kaydır
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function prevStep() {
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+        
+        // Progress güncelle
+        progressBar.style.width = '50%';
+        stepLabel.innerText = 'Adım 1/2: Ürün Bilgileri';
+        stepPercent.innerText = '50% Tamamlandı';
+    }
+
+    // --- RESİM ÖNİZLEME ---
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('imagePreview');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                document.getElementById('uploadPlaceholder').classList.add('opacity-0');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // --- FORM GÖNDERME ---
+    async function submitForm() {
+        const form = document.getElementById('listingForm');
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch('/api/ilan-olustur', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert("İlanınız başarıyla oluşturuldu! 🎉");
+                window.location.href = "/profil"; // Profile yönlendir
+            } else {
+                alert("Hata: " + result.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Bir hata oluştu.");
+        }
+    }
+</script>
+{% endblock %}

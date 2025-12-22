@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Akıllı Eşleşmeler - Tiktakas{% endblock %}
+
+{% block content %}
+<main class="flex-1 px-4 py-8 md:px-10 lg:px-20 xl:px-40">
+    <div class="mx-auto max-w-7xl">
+        <div class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+                <h2 class="text-4xl font-black tracking-tight text-white mb-2">Akıllı Eşleşmeler</h2>
+                <p class="max-w-2xl text-lg text-[#9eb7a8]">
+                    Yapay zeka motorumuz envanteri analiz etti ve senin için en karlı takasları buldu.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-sm text-[#9eb7a8]">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                <span>Canlı Analiz</span>
+            </div>
+        </div>
+
+        <div class="mb-8 flex flex-wrap items-center gap-4 overflow-x-auto pb-2 hide-scrollbar">
+            <button class="h-10 px-5 rounded-full bg-primary text-background-dark font-bold text-sm">Tümü</button>
+            <button class="h-10 px-5 rounded-full bg-surface-dark text-white font-medium text-sm hover:bg-white/10 transition">Elektronik</button>
+            <button class="h-10 px-5 rounded-full bg-surface-dark text-white font-medium text-sm hover:bg-white/10 transition">Araçlar</button>
+            <button class="h-10 px-5 rounded-full bg-surface-dark text-white font-medium text-sm hover:bg-white/10 transition">Oyun & Hobi</button>
+        </div>
+
+        <div id="loading-spinner" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+            <p class="text-gray-500 mt-4 animate-pulse">Eşleşmeler aranıyor...</p>
+        </div>
+
+        <div id="matches-grid" class="grid gap-6 md:grid-cols-1 lg:grid-cols-2 hidden">
+            </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const grid = document.getElementById('matches-grid');
+        const loader = document.getElementById('loading-spinner');
+        
+        // Şu anki kullanıcının adını template'den alıyoruz (JS içinde kullanmak için)
+        const currentUser = "{{ current_user }}";
+
+        try {
+            const response = await fetch('/api/eslesmeler');
+            const result = await response.json();
+            
+            loader.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            if (result.total_matches === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 text-center py-10 bg-surface-dark rounded-2xl border border-white/5">
+                        <span class="material-symbols-outlined text-4xl text-gray-500 mb-2">sentiment_dissatisfied</span>
+                        <p class="text-gray-400">Şu an uygun bir çapraz eşleşme bulunamadı.</p>
+                        <p class="text-sm text-gray-600 mt-1">Daha fazla ürün ekleyerek şansını artırabilirsin.</p>
+                    </div>`;
+                return;
+            }
+
+            result.data.forEach(match => {
+                // SVG Dairesi Doluluk Hesabı (Çevre ~251.2)
+                const dashOffset = 251.2 - (251.2 * match.match_score / 100);
+                
+                // Para formatla
+                const formatTL = (num) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(num);
+
+                // Karşı tarafı belirle (Ben 'kisi_1' isem partner 'kisi_2'dir, tersi de geçerli)
+                const partnerName = (match.kisi_1 === currentUser) ? match.kisi_2 : match.kisi_1;
+
+                const cardHTML = `
+                <div class="group relative overflow-hidden rounded-[2rem] bg-surface-dark border border-[#29382f] p-6 transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_30px_-10px_rgba(54,226,123,0.3)]">
+                    ${match.match_score > 85 ? '<div class="absolute right-6 top-6 z-10 rounded-full bg-primary/20 px-3 py-1 text-xs font-bold text-primary border border-primary/20">SÜPER EŞLEŞME</div>' : ''}
+                    
+                    <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex flex-1 flex-col gap-3">
+                            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#111714]">
+                                <img class="h-full w-full object-cover" src="${match.resim_1}" />
+                                <div class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-1 text-[10px] font-bold text-white backdrop-blur">
+                                    ${match.kisi_1 === currentUser ? 'SENDE' : match.kisi_1}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-white leading-tight line-clamp-1">${match.urun_1}</h3>
+                                <p class="mt-1 font-mono text-sm font-medium text-primary">${match.deger_1}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex shrink-0 flex-col items-center justify-center gap-4 px-2">
+                            <div class="relative flex h-24 w-24 items-center justify-center">
+                                <svg class="h-full w-full -rotate-90 transform" viewbox="0 0 100 100">
+                                    <circle cx="50" cy="50" fill="transparent" r="40" stroke="#29382f" stroke-width="8"></circle>
+                                    <circle cx="50" cy="50" fill="transparent" r="40" stroke="#36e27b" stroke-dasharray="251.2" stroke-dashoffset="${dashOffset}" stroke-linecap="round" stroke-width="8"></circle>
+                                </svg>
+                                <div class="absolute flex flex-col items-center">
+                                    <span class="text-2xl font-black text-white">%${match.match_score}</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-primary">UYUM</span>
+                                </div>
+                            </div>
+                            
+                            ${match.fiyat_farki > 0 ? `
+                                <div class="text-center">
+                                    <span class="text-[10px] text-gray-400 block">FARK</span>
+                                    <span class="text-xs font-bold text-red-400 block">${formatTL(match.fiyat_farki)}</span>
+                                    <span class="text-[10px] text-gray-500 block">${match.odeyecek_kisi} öder</span>
+                                </div>
+                            ` : '<span class="text-xs text-primary font-bold">KAFA KAFAYA</span>'}
+
+                            <button onclick="openMessageModal('${partnerName}', null)" class="flex w-full min-w-[140px] items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-background-dark hover:bg-white hover:scale-105 transition active:scale-95 shadow-lg shadow-primary/20">
+                                <span class="material-symbols-outlined text-[18px]">chat</span>
+                                Mesaj Yaz
+                            </button>
+                        </div>
+
+                        <div class="flex flex-1 flex-col gap-3 text-right sm:text-left">
+                            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#111714]">
+                                <img class="h-full w-full object-cover" src="${match.resim_2}" />
+                                <div class="absolute bottom-2 right-2 sm:left-2 sm:right-auto rounded-lg bg-primary px-2 py-1 text-[10px] font-bold text-background-dark backdrop-blur">
+                                    ${match.kisi_2 === currentUser ? 'SENDE' : match.kisi_2}
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end sm:items-start">
+                                <h3 class="text-lg font-bold text-white leading-tight line-clamp-1">${match.urun_2}</h3>
+                                <p class="mt-1 font-mono text-sm font-medium text-primary">${match.deger_2}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+        } catch (error) {
+            console.error(error);
+            loader.innerHTML = '<p class="text-red-500">Veriler yüklenirken bir hata oluştu.</p>';
+        }
+    });
+</script>
+{% endblock %}

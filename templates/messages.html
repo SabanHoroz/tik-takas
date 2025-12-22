@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Mesajlarım - Tiktakas{% endblock %}
+
+{% block content %}
+<div class="h-[calc(100vh-80px)] max-w-[1440px] mx-auto p-4 md:p-6 flex gap-6">
+    
+    <aside class="w-full md:w-80 lg:w-96 bg-surface-dark border border-white/5 rounded-2xl flex flex-col overflow-hidden {% if active_chat %}hidden md:flex{% endif %}">
+        <div class="p-4 border-b border-white/5">
+            <h2 class="text-xl font-bold text-white mb-4">Mesajlar</h2>
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">search</span>
+                <input type="text" placeholder="Sohbet ara..." class="w-full bg-background-dark border-none rounded-xl py-2.5 pl-9 pr-4 text-sm text-white focus:ring-1 focus:ring-primary placeholder:text-gray-600">
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
+            {% if conversations %}
+                {% for conv in conversations %}
+                <a href="{{ url_for('chat_detail', other_user=conv.other_user) }}" 
+                   class="flex items-center gap-3 p-3 rounded-xl transition-all hover:bg-white/5 {% if active_chat == conv.other_user %}bg-primary/10 border border-primary/20{% endif %}">
+                    <div class="relative shrink-0">
+                        <div class="w-12 h-12 rounded-full bg-cover bg-center border border-white/10" 
+                             style="background-image: url('{{ conv.user_img }}');"></div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-surface-dark rounded-full"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline mb-0.5">
+                            <h3 class="font-bold text-white truncate">{{ conv.other_user }}</h3>
+                            <span class="text-[10px] text-gray-500">{{ conv.last_msg_time.split(' ')[1][:5] }}</span>
+                        </div>
+                        <p class="text-sm text-gray-400 truncate {% if active_chat == conv.other_user %}text-primary{% endif %}">
+                            {{ conv.last_message }}
+                        </p>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-10 px-4">
+                    <span class="material-symbols-outlined text-4xl text-gray-600 mb-2">chat_bubble_outline</span>
+                    <p class="text-gray-500 text-sm">Henüz kimseyle mesajlaşmadın.</p>
+                </div>
+            {% endif %}
+        </div>
+    </aside>
+
+    <section class="flex-1 bg-surface-dark border border-white/5 rounded-2xl flex flex-col overflow-hidden relative {% if not active_chat %}hidden md:flex{% endif %}">
+        
+        {% if active_chat %}
+        <div class="p-4 border-b border-white/5 flex items-center justify-between bg-surface-dark/95 backdrop-blur z-10">
+            <div class="flex items-center gap-3">
+                <a href="{{ url_for('messages_page') }}" class="md:hidden w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-white font-bold">
+                    {{ active_chat[0] }}
+                </div>
+                <div>
+                    <h3 class="font-bold text-white">{{ active_chat }}</h3>
+                    <p class="text-xs text-green-500 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Çevrimiçi
+                    </p>
+                </div>
+            </div>
+            <button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400">
+                <span class="material-symbols-outlined">more_vert</span>
+            </button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#111714] custom-scrollbar">
+            
+            {% for item in chat_history %}
+                {% if item.type == 'msg' %}
+                    <div class="flex w-full {% if item.data.sender_name == session.user_name %}justify-end{% else %}justify-start{% endif %}">
+                        <div class="max-w-[70%] px-4 py-2.5 rounded-2xl text-sm 
+                            {% if item.data.sender_name == session.user_name %}
+                                bg-primary text-[#112117] rounded-tr-none font-medium
+                            {% else %}
+                                bg-surface-light text-gray-200 rounded-tl-none border border-white/5
+                            {% endif %}">
+                            <p>{{ item.data.message }}</p>
+                            <span class="text-[10px] block text-right mt-1 opacity-60">{{ item.data.timestamp.split(' ')[1][:5] }}</span>
+                        </div>
+                    </div>
+                
+                {% elif item.type == 'offer' %}
+                    <div class="flex w-full justify-center my-4">
+                        <div class="bg-surface-light border border-primary/30 rounded-2xl p-4 w-full max-w-sm relative overflow-hidden group">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-primary"></div>
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <p class="text-xs text-primary font-bold uppercase tracking-wider mb-1">
+                                        {% if item.data.sender_name == session.user_name %}SEN TEKLİF ETTİN{% else %}TEKLİF GELDİ{% endif %}
+                                    </p>
+                                    <h3 class="text-2xl font-black text-white">{{ item.data.offer_amount }} TL</h3>
+                                </div>
+                                <span class="material-symbols-outlined text-3xl text-primary/20">payments</span>
+                            </div>
+                            
+                            {% if item.data.status == 'pending' %}
+                                <div class="flex gap-2 mt-3">
+                                    {% if item.data.receiver_name == session.user_name %}
+                                        <button class="flex-1 py-2 rounded-lg bg-primary hover:bg-[#2dd16e] text-black font-bold text-xs transition">Kabul Et</button>
+                                        <button class="flex-1 py-2 rounded-lg bg-white/5 hover:bg-red-500/20 hover:text-red-500 text-gray-300 font-bold text-xs transition">Reddet</button>
+                                    {% else %}
+                                        <div class="w-full py-2 rounded-lg bg-white/5 text-gray-500 text-xs font-bold text-center">Yanıt Bekleniyor...</div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="mt-2 text-xs font-bold text-gray-500">
+                                    {{ 'Kabul Edildi' if item.data.status == 'accepted' else 'Reddedildi' }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+        </div>
+
+        <div class="p-4 bg-surface-dark border-t border-white/5">
+            <form id="chatForm" onsubmit="sendMessageInChat(event)" class="flex items-center gap-3">
+                <input type="hidden" name="receiver_name" value="{{ active_chat }}">
+                <input type="hidden" name="product_id" value=""> <button type="button" class="w-10 h-10 rounded-full hover:bg-white/5 text-gray-400 flex items-center justify-center transition">
+                    <span class="material-symbols-outlined">add_circle</span>
+                </button>
+                <input type="text" name="message" id="messageInput" placeholder="Bir mesaj yaz..." autocomplete="off"
+                    class="flex-1 bg-background-dark border border-white/10 rounded-full px-5 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-gray-600">
+                <button type="submit" class="w-12 h-12 rounded-full bg-primary hover:bg-[#2dd16e] text-black flex items-center justify-center transition shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined fill-1">send</span>
+                </button>
+            </form>
+        </div>
+        
+        {% else %}
+        <div class="flex-1 flex flex-col items-center justify-center text-center p-8 opacity-50">
+            <img src="https://cdni.iconscout.com/illustration/premium/thumb/online-chat-illustration-download-in-svg-png-gif-file-formats--text-messages-notification-speech-bubbles-communication-pack-business-illustrations-4230248.png?f=webp" class="w-64 grayscale opacity-50 mb-6">
+            <h2 class="text-2xl font-bold text-white mb-2">Tiktakas Mesajlar</h2>
+            <p class="text-gray-400">Sol taraftan bir kişi seçerek sohbete başla veya yeni bir takas teklifi oluştur.</p>
+        </div>
+        {% endif %}
+
+    </section>
+</div>
+
+<script>
+    // Mesaj alanını otomatik en alta kaydır
+    const chatContainer = document.getElementById('chat-messages');
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendMessageInChat(e) {
+        e.preventDefault();
+        const input = document.getElementById('messageInput');
+        const message = input.value.trim();
+        if (!message) return;
+
+        const formData = new FormData(document.getElementById('chatForm'));
+        
+        // Hızlıca arayüze ekle (Optimistik UI)
+        const tempHTML = `
+            <div class="flex w-full justify-end animate-fade-in">
+                <div class="max-w-[70%] px-4 py-2.5 rounded-2xl text-sm bg-primary text-[#112117] rounded-tr-none font-medium">
+                    <p>${message}</p>
+                    <span class="text-[10px] block text-right mt-1 opacity-60">Şimdi</span>
+                </div>
+            </div>`;
+        chatContainer.innerHTML += tempHTML;
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        input.value = '';
+
+        // Backend'e gönder
+        try {
+            await fetch('/api/mesaj-gonder', { method: 'POST', body: formData });
+            // Gerçek zamanlı socket.io olmadığı için sayfayı yenilemiyoruz, 
+            // ama normalde burada socket ile karşıya giderdi.
+        } catch (err) {
+            console.error(err);
+            alert("Mesaj gönderilemedi");
+        }
+    }
+</script>
+
+<style>
+    /* Özel Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { bg: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #333; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #555; }
+</style>
+{% endblock %}
